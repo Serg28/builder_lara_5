@@ -10,7 +10,7 @@ class ManyToManyMultiSelect extends ManyToMany
     {
         $model->{$this->options->getRelation()}()->detach();
     
-        $collectionArray = array_filter($collectionArray);
+        $collectionArray = array_filter((array) $collectionArray);
         if (is_array($collectionArray) && count($collectionArray)) {
            $model->{$this->options->getRelation()}()->syncWithoutDetaching($collectionArray);
         }
