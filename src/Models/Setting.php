@@ -22,6 +22,15 @@ class Setting extends Model
         }
     }
 
+    public function getAllValues(): array
+    {
+        // slug може повторюватись у таблиці: getValue() бере першу, тож і тут перша
+        return $this->get()
+            ->unique('slug')
+            ->mapWithKeys(fn ($setting) => [$setting->slug => $this->getResultType($setting)[$setting->type] ?? ''])
+            ->all();
+    }
+
     protected function getResultType($setting)
     {
         return [

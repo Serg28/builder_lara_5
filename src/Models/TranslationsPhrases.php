@@ -94,8 +94,24 @@ class TranslationsPhrases extends Model
     }*/
     public static function fillCacheTrans(): array
     {
-        return Cache::rememberForever('translations', static function () {
+        return \Vis\Builder\Services\OpcacheArray::remember('translations', static function () {
             return self::getArrayTranslation();
+        });
+    }
+
+    /**
+     * Словник фраз однієї мови: сторінці не потрібні переклади на решту мов сайту.
+     *
+     * @return array<string, string>
+     */
+    public static function forLanguage(string $lang): array
+    {
+        return \Vis\Builder\Services\OpcacheArray::remember('translations_'.$lang, static function () use ($lang) {
+            return DB::table('translations')
+                ->join('translations_phrases', 'translations_phrases.id', '=', 'translations.id_translations_phrase')
+                ->where('translations.lang', $lang)
+                ->pluck('translations.translate', 'translations_phrases.phrase')
+                ->all();
         });
     }
 
@@ -105,7 +121,7 @@ class TranslationsPhrases extends Model
      */
     public static function reCacheTrans()
     {
-        Cache::forget('translations');
+        \Vis\Builder\Services\OpcacheArray::forgetPrefix('translations');
         self::fillCacheTrans();
     }
 

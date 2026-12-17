@@ -13,7 +13,7 @@ class Translate
     public function __construct()
     {
         $this->language = Lang::locale();
-        $this->collectionTranslate = app('arrayTranslate');
+        $this->collectionTranslate = TranslationsPhrases::forLanguage($this->language);
     }
 
     /*
@@ -37,7 +37,7 @@ class Translate
             }
 
             $translated = $this->checkExistsTranslate($phrase)
-                ? $this->collectionTranslate[$phrase][$this->language]
+                ? $this->collectionTranslate[$phrase]
                 : TranslationsPhrases::generateTranslation($phrase, $this->language);
 
             return $this->replaceArrayPhrase($translated, $replacePhrase);
@@ -46,7 +46,7 @@ class Translate
 
     private function checkExistsTranslate(string $phrase) : bool
     {
-        return is_array($this->collectionTranslate) && array_key_exists($phrase, $this->collectionTranslate) && isset($this->collectionTranslate[$phrase][$this->language]);
+        return isset($this->collectionTranslate[$phrase]);
     }
 
     private function replaceArrayPhrase($phrase, array $replacePhrase)

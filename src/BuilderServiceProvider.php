@@ -144,6 +144,8 @@ class BuilderServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        $this->app->scoped('cms.opcache_array_memo', fn () => new \ArrayObject());
+
         $this->app[\Illuminate\Contracts\Http\Kernel::class]->pushMiddleware(LocalizationMiddlewareRedirect::class);
 
         if (method_exists(\Illuminate\Routing\Router::class, 'aliasMiddleware')) {

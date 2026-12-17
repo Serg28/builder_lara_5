@@ -6,6 +6,7 @@ class ResetCacheController
 {
     public function index() {
         opcache_reset();
+        \Vis\Builder\Services\OpcacheArray::forgetAll();
         \Artisan::call('cache:clear');
         \Artisan::call('config:clear');
         \Artisan::call('route:clear');

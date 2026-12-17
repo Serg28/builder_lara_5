@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Response;
 use Vis\Builder\Http\Requests\Translate;
 use Vis\Builder\Models\Translations;
 use Vis\Builder\Models\TranslationsPhrases;
+use Vis\Builder\Services\OpcacheArray;
 
 class TranslateController extends Controller
 {
@@ -134,6 +135,20 @@ class TranslateController extends Controller
 
     public function getJs($lang, $withoutHeader = false)
     {
+        // Кешуємо тільки мови сайту: інакше довільний {lang} з URL створював би файл на кожне значення
+        $content = languagesOfSite()->contains($lang)
+            ? OpcacheArray::remember('translations_js_'.$lang, fn () => ['c' => $this->renderJs($lang)])['c']
+            : $this->renderJs($lang);
+
+        if ($withoutHeader) {
+            return $content;
+        }
+
+        return response($content, 200)->header('Content-Type', 'text/javascript');
+    }
+
+    private function renderJs($lang): string
+    {
         $data = TranslationsPhrases::fillCacheTrans();
 
         $translates = [];
@@ -143,13 +158,7 @@ class TranslateController extends Controller
             $translates[$key] = $value;
         }
 
-        if ($withoutHeader) {
-            return view('admin::translations.js', compact('data', 'lang', 'translates'))->render();
-        }
-
-        return response()
-            ->view('admin::translations.js', compact('data', 'lang', 'translates'), 200)
-            ->header('Content-Type', 'text/javascript');
+        return view('admin::translations.js', compact('data', 'lang', 'translates'))->render();
     }
 
     public function doTranslatePhraseInJs()

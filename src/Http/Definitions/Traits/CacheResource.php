@@ -3,6 +3,7 @@
 namespace Vis\Builder\Definitions\Traits;
 
 use Illuminate\Support\Facades\Cache;
+use Vis\Builder\Services\OpcacheArray;
 
 trait CacheResource
 {
@@ -14,6 +15,11 @@ trait CacheResource
     public function clearCache()
     {
         Cache::tags($this->getCacheKey())->flush();
+
+        // Файли в OPcache з тим самим префіксом, що й тег (settings_ua, ...), інакше правка в адмінці не буде видна
+        if (is_string($this->getCacheKey())) {
+            OpcacheArray::forgetPrefix($this->getCacheKey());
+        }
     }
 
 }

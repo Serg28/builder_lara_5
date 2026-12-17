@@ -7,6 +7,7 @@ use Vis\Builder\Models\Language;
 use Illuminate\Support\Facades\Cache;
 use App\Cms\Definitions\Settings;
 use Illuminate\Support\Facades\App;
+use Vis\Builder\Services\OpcacheArray;
 use Vis\Builder\Services\Translate;
 
 if (! function_exists('defaultLanguage')) {
@@ -72,26 +73,12 @@ if (! function_exists('setting')) {
 if (! function_exists('setting')) {
     function setting(string $slug)
     {
-        static $loadedConfigs = [];
-
-        $key = 'setting_'.$slug . App::getLocale();
-
-        if (array_key_exists($key, $loadedConfigs)) {
-            $value = $loadedConfigs[$key];
-        } else {
-            try {
-                $value = Cache::tags(['settings'])->remember($key, 3600, function() use ($slug) {
-                    return (new Settings())->model()->getValue($slug);
-                });
-                $loadedConfigs[$key] = $value;
-            } catch (QueryException $e) {
-                return null;
-            } catch (Exception $e) {
-                return null;
-            }
+        try {
+            // Всі налаштування мови одним файлом в OPcache: без Redis на кожну настройку і без SQL для відсутніх
+            return OpcacheArray::remember('settings_'.App::getLocale(), fn () => (new Settings())->model()->getAllValues(), 600)[$slug] ?? null;
+        } catch (QueryException|Exception $e) {
+            return null;
         }
-
-        return $value;
     }
 }
 
